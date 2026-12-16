@@ -14,11 +14,11 @@
     bytes and the same SHA-256. The SDK compiles the assemblies, and the runtime of PowerShell 7
     compresses the entries.
 
-    Run it on a clean checkout of the tag, for example v1.25.0-quindos.1. The build needs the .NET
+    Run it on a clean checkout of the tag, for example v1.25.0-patched.1. The build needs the .NET
     SDK of global.json and platyPS 0.14.2 (tools/installPSResources.ps1).
 
 .PARAMETER Release
-    The fork release, such as quindos.1. It must match Prerelease in Engine/PSScriptAnalyzer.psd1
+    The fork release, such as patched.1. It must match Prerelease in Engine/PSScriptAnalyzer.psd1
     without its dot. The file is PSScriptAnalyzer-<ModuleVersion>-<Release>.zip.
 
 .PARAMETER OutDir
@@ -26,7 +26,7 @@
 #>
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)] [ValidatePattern('^quindos\.\d+$')] [string]$Release,
+    [Parameter(Mandatory)] [ValidatePattern('^patched\.\d+$')] [string]$Release,
     [string]$OutDir
 )
 Set-StrictMode -Version Latest

@@ -1,7 +1,7 @@
-# PSScriptAnalyzer: patch branch for QUINDOS
+# PSScriptAnalyzer: patch branch for a consuming project
 
 This repository carries changes to [PSScriptAnalyzer](https://github.com/PowerShell/PSScriptAnalyzer)
-that the QUINDOS test tier needs, until they are merged upstream. It is not a separate product.
+that the consuming project test tier needs, until they are merged upstream. It is not a separate product.
 Every change is meant for upstream, except the fork-only files listed below.
 
 ## Branches
@@ -10,10 +10,10 @@ Every change is meant for upstream, except the fork-only files listed below.
 |---|---|
 | `main` | Mirror of `PowerShell/PSScriptAnalyzer` `main`. Never commit here. |
 | `upstream/<topic>` | One upstream pull request per branch, based on `main`. Each one has its regression tests and nothing fork-specific. Upstream writes `CHANGELOG.MD` at its release, so a topic does not change it. |
-| `quindos` (default) | The upstream release tag that QUINDOS pins, + the commits of all `upstream/*` branches + fork-only commits. Releases are tagged here. |
+| `patched` (default) | The upstream release tag that the consuming project pins, + the commits of all `upstream/*` branches + fork-only commits. Releases are tagged here. |
 
-`quindos` starts from a release tag, and not from `main`, because `main` holds rules that no
-release has yet. A new rule that is on by default would give QUINDOS new findings with a pin that
+`patched` starts from a release tag, and not from `main`, because `main` holds rules that no
+release has yet. A new rule that is on by default would give the consuming project new findings with a pin that
 only meant to fix a defect.
 
 ### Changes waiting for upstream
@@ -48,34 +48,34 @@ done
 git push --force-with-lease origin main 'upstream/*'
 ```
 
-`quindos` follows a release tag and not `main`. When QUINDOS moves to a new upstream release, build
-`quindos` again on that tag:
+`patched` follows a release tag and not `main`. When the consuming project moves to a new upstream release, build
+`patched` again on that tag:
 
 ```bash
-git checkout -B quindos <new tag>
+git checkout -B patched <new tag>
 git cherry-pick <the commits of each upstream/* branch> <the fork-only commits>
-git push --force-with-lease origin quindos
+git push --force-with-lease origin patched
 ```
 
 - If a commit of a topic is in the new tag already, drop it. When a topic is merged upstream,
   delete its branch and remove its row above.
-- Consumers pin release zips (version + SHA-256), not branch commits, so rewriting `quindos`
+- Consumers pin release zips (version + SHA-256), not branch commits, so rewriting `patched`
   does not affect them.
 - Exit: when no patches are left, pin the gallery release again and archive this repository.
 
 ## Releases
 
-Tag `quindos` with `v<ModuleVersion>-quindos.<n>`, for example `v1.25.0-quindos.1`. Set
-`Prerelease = 'quindos<n>'` in `Engine/PSScriptAnalyzer.psd1` in the same commit. Then, on a clean
+Tag `patched` with `v<ModuleVersion>-patched.<n>`, for example `v1.25.0-patched.1`. Set
+`Prerelease = 'patched<n>'` in `Engine/PSScriptAnalyzer.psd1` in the same commit. Then, on a clean
 checkout of the tag:
 
 ```powershell
-git worktree add --detach <folder> v1.25.0-quindos.1
-& <folder>/fork/New-PSScriptAnalyzerForkPackage.ps1 -Release quindos.1 -OutDir <dist folder>
+git worktree add --detach <folder> v1.25.0-patched.1
+& <folder>/fork/New-PSScriptAnalyzerForkPackage.ps1 -Release patched.1 -OutDir <dist folder>
 ```
 
 The script refuses a checkout with changes, so give it an `-OutDir` outside the checkout. It writes
-`PSScriptAnalyzer-<ModuleVersion>-quindos.<n>.zip` and its `.sha256` file. Attach both to a GitHub
+`PSScriptAnalyzer-<ModuleVersion>-patched.<n>.zip` and its `.sha256` file. Attach both to a GitHub
 prerelease of the tag. The zip holds the folder that the build writes to
 `out/PSScriptAnalyzer/<ModuleVersion>`, at its root:
 
